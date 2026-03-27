@@ -1,0 +1,3063 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>선형탐색 (Linear Search) 시각화</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  
+  
+  
+  
+  
+  
+  
+  
+<style>
+/* === accessibility.css === */
+/* ============================================================
+   Accessibility
+   ============================================================ */
+
+/* Screen-reader only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Focus visible - keyboard navigation, high contrast */
+:focus-visible {
+  outline: 3px solid var(--accent-blue);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+button:focus-visible,
+input:focus-visible,
+.tab-btn:focus-visible {
+  outline: 3px solid var(--accent-blue);
+  outline-offset: 3px;
+}
+
+:focus:not(:focus-visible) { outline: none; }
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  :root {
+    --border-subtle: #5a5a7a;
+    --text-secondary: #c0c0d8;
+  }
+  .array-item { border-width: 3px; }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .array-item.current,
+  .array-item.comparing {
+    animation: none;
+    box-shadow: 0 0 0 3px var(--accent-blue) inset;
+  }
+
+  .pointer { animation: none; }
+}
+
+/* ============================================================
+   Utility Classes
+   ============================================================ */
+.text-accent-blue   { color: var(--accent-blue); }
+.text-accent-green  { color: var(--accent-green); }
+.text-accent-orange { color: var(--accent-orange); }
+.text-accent-red    { color: var(--accent-red); }
+.text-accent-purple { color: var(--accent-purple); }
+.text-muted         { color: var(--text-secondary); }
+
+.flex         { display: flex; }
+.flex-center  { display: flex; align-items: center; justify-content: center; }
+.flex-col     { display: flex; flex-direction: column; }
+.gap-sm       { gap: 8px; }
+.gap-md       { gap: 16px; }
+.gap-lg       { gap: 24px; }
+
+.mt-sm  { margin-top: 8px; }
+.mt-md  { margin-top: 16px; }
+.mb-sm  { margin-bottom: 8px; }
+
+.rounded      { border-radius: var(--radius-card); }
+.rounded-full { border-radius: var(--radius-full); }
+
+.font-mono { font-family: var(--font-mono); }
+.font-bold { font-weight: 700; }
+
+.hidden    { display: none !important; }
+.invisible { visibility: hidden; }
+
+.animate-fade-in { animation: fade-in 300ms ease-out forwards; }
+
+/* ============================================================
+   Button Styles (btn classes from HTML)
+   ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.btn:hover {
+  border-color: var(--accent-blue);
+  color: var(--accent-blue);
+  background-color: rgba(77, 171, 247, 0.08);
+  transform: scale(1.05);
+}
+.btn:active { transform: scale(0.96); }
+.btn-primary {
+  background-color: var(--accent-blue);
+  border-color: var(--accent-blue);
+  color: #fff;
+}
+.btn-primary:hover {
+  background-color: #3a9ae0;
+  border-color: #3a9ae0;
+  color: #fff;
+  box-shadow: 0 0 12px rgba(77, 171, 247, 0.3);
+}
+.btn-secondary {
+  background-color: transparent;
+  border-color: var(--border-subtle);
+}
+.btn-control {
+  min-width: 60px;
+}
+.btn-play {
+  background-color: var(--accent-orange);
+  border-color: var(--accent-orange);
+  color: #fff;
+}
+.btn-play:hover {
+  background-color: #e55a28;
+  box-shadow: 0 0 12px rgba(255, 107, 53, 0.3);
+}
+.btn-play.playing {
+  background-color: rgba(255, 107, 53, 0.12);
+  border-color: var(--accent-orange);
+  color: var(--accent-orange);
+  box-shadow: 0 0 16px rgba(255, 107, 53, 0.3);
+}
+.hidden { display: none !important; }
+
+/* Fix: Control panel button groups */
+.control-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.playback-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Fix: Footer spacing */
+.app-footer {
+  text-align: center;
+  padding: 24px 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+.app-footer a {
+  color: var(--accent-orange);
+  font-weight: 600;
+}
+
+/* Fix: Input fields */
+.input-section input[type="text"] {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  width: 100%;
+}
+.input-section input[type="text"]:focus {
+  border-color: var(--accent-blue);
+  outline: none;
+  box-shadow: 0 0 8px rgba(77, 171, 247, 0.2);
+}
+.input-section label {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+  display: block;
+}
+
+/* Fix: Speed slider label */
+.speed-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+.speed-control label {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+/* Theme toggle button */
+.btn-theme {
+  background: none;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 1.2rem;
+  color: var(--text-primary);
+}
+.btn-theme:hover {
+  border-color: var(--accent-blue);
+}
+
+/* === animations.css === */
+   @keyframes Animations
+   ============================================================ */
+
+/* Neon pulse - current/comparing state box-shadow glow */
+@keyframes neon-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 8px var(--accent-blue),
+      0 0 16px rgba(77, 171, 247, 0.2);
+  }
+  50% {
+    box-shadow:
+      0 0 20px var(--accent-blue),
+      0 0 40px rgba(77, 171, 247, 0.45),
+      0 0 60px rgba(77, 171, 247, 0.15);
+  }
+}
+
+/* Green neon pulse */
+@keyframes neon-pulse-green {
+  0%, 100% {
+    box-shadow: 0 0 10px var(--accent-green), 0 0 20px rgba(0, 255, 136, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 24px var(--accent-green), 0 0 48px rgba(0, 255, 136, 0.45);
+  }
+}
+
+/* Pointer bounce - translateY */
+@keyframes pointer-bounce {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-8px); }
+}
+
+/* Slide in - translateX entry */
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(-40px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Scale pop - found item finishing */
+@keyframes scale-pop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.2); }
+  100% { transform: scale(1.1); }
+}
+
+/* Bounce - found item entry */
+@keyframes bounce {
+  0%   { transform: translateY(0) scale(1); }
+  30%  { transform: translateY(-15px) scale(1.08); }
+  55%  { transform: translateY(0) scale(1); }
+  75%  { transform: translateY(-6px) scale(1.04); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* Pulse - generic scale */
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50%       { transform: scale(1.15); }
+}
+
+/* Fade in */
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Shake - wrong target */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-6px); }
+  40%       { transform: translateX(6px); }
+  60%       { transform: translateX(-4px); }
+  80%       { transform: translateX(4px); }
+}
+
+
+/* === base.css === */
+/* ============================================================
+   Global Reset, Base Styles, and Typography
+   ============================================================ */
+
+/* Global Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-display);
+  font-size: clamp(14px, 2vw, 16px);
+  line-height: 1.6;
+  color: var(--text-primary);
+  background-color: var(--bg-primary);
+  min-height: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color var(--transition-med), color var(--transition-med);
+}
+
+img, video, svg { 
+  display: block; 
+  max-width: 100%; 
+}
+
+button, input, select, textarea { 
+  font: inherit; 
+}
+
+a { 
+  color: var(--accent-blue); 
+  text-decoration: none; 
+}
+
+a:hover { 
+  text-decoration: underline; 
+}
+
+ul, ol { 
+  list-style: none; 
+}
+
+/* ============================================================
+   Typography
+   ============================================================ */
+
+h1 {
+  font-size: clamp(24px, 5vw, 48px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+h2 {
+  font-size: clamp(20px, 4vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+h3 {
+  font-size: clamp(16px, 3vw, 20px);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+p {
+  font-size: clamp(14px, 2vw, 16px);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.label {
+  font-size: clamp(12px, 1.5vw, 14px);
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* === components.css === */
+.input-section {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  padding: var(--padding-card);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 140px;
+}
+
+.input-group label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.input-group input {
+  padding: 8px 12px;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 14px;
+  outline: none;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.input-group input:focus {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 3px rgba(77, 171, 247, 0.15);
+}
+
+.input-group input::placeholder { color: var(--text-secondary); opacity: 0.6; }
+
+.btn-create {
+  padding: 8px 20px;
+  background-color: var(--accent-blue);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.btn-create:hover {
+  background-color: #74c0fc;
+  box-shadow: 0 4px 16px rgba(77, 171, 247, 0.35);
+  transform: translateY(-1px);
+}
+
+.btn-create:active { transform: translateY(0); }
+
+/* ============================================================
+   Array Container (Flexbox, gap 8px, justify-content center)
+   ============================================================ */
+.array-container {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  min-height: 120px;
+  padding: 32px 16px 20px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  overflow: visible;
+}
+
+.array-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+}
+
+.pointer {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 20px;
+  color: var(--accent-blue);
+  font-size: 16px;
+  animation: pointer-bounce 0.8s ease-in-out infinite;
+  transform-origin: bottom center;
+  transition: left var(--transition-med);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.pointer::after {
+  content: "▼";
+  color: var(--accent-blue);
+  text-shadow: 0 0 8px var(--accent-blue);
+  font-size: 14px;
+  line-height: 1;
+}
+
+/* ============================================================
+   Array Item - Base (60x60px, border-radius 12px, font 1.2rem)
+   ============================================================ */
+.array-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  min-width: 36px;
+  flex-shrink: 1;
+  height: 60px;
+  border-radius: 12px;
+  background-color: var(--bg-card);
+  border: 2px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: default;
+  user-select: none;
+  transition:
+    background-color var(--transition-med),
+    border-color var(--transition-med),
+    color var(--transition-med),
+    transform var(--transition-med),
+    box-shadow var(--transition-med),
+    opacity var(--transition-med);
+  will-change: transform, box-shadow;
+}
+
+.array-item .array-item-index {
+  position: absolute;
+  bottom: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+}
+
+/* unsearched */
+.array-item.unsearched {
+  background-color: var(--state-unsearched);
+  border-color: transparent;
+  opacity: 0.75;
+}
+
+/* current - accent-blue + neon-pulse animation + glow */
+.array-item.current,
+.array-item.comparing {
+  background-color: var(--accent-blue);
+  border-color: var(--accent-blue);
+  color: #fff;
+  transform: scale(1.12);
+  box-shadow: 0 0 16px var(--accent-blue), 0 0 32px rgba(77, 171, 247, 0.35);
+  animation: neon-pulse 1.2s ease-in-out infinite;
+  z-index: 2;
+}
+
+/* found - accent-green + scale(1.15) + bounce animation */
+.array-item.found {
+  background-color: var(--accent-green);
+  border-color: var(--accent-green);
+  color: #000;
+  transform: scale(1.15);
+  box-shadow: 0 0 20px var(--accent-green), 0 0 40px rgba(0, 255, 136, 0.3);
+  animation: bounce 0.5s ease-in-out 1, scale-pop 0.4s ease-out 0.5s 1 forwards;
+  z-index: 3;
+}
+
+/* visited - opacity 0.4 */
+.array-item.visited {
+  opacity: 0.55;
+  transform: scale(0.95);
+}
+
+/* not-found - accent-red */
+.array-item.not-found {
+  background-color: var(--accent-red);
+  border-color: var(--accent-red);
+  color: #fff;
+  transform: scale(0.95);
+  box-shadow: 0 0 12px rgba(255, 71, 87, 0.4);
+}
+
+/* done - amber */
+.array-item.done {
+  background-color: var(--accent-amber);
+  border-color: var(--accent-amber);
+  color: #000;
+  box-shadow: 0 0 20px rgba(251, 191, 36, 0.5);
+}
+
+/* ============================================================
+   Array Section
+   ============================================================ */
+.array-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pointer-container {
+  display: none;
+}
+
+/* ============================================================
+   Progress Bar
+   ============================================================ */
+.progress-bar {
+  width: 100%;
+  height: 4px;
+  background-color: var(--bg-secondary);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+  border-radius: 2px;
+  transition: width var(--transition-slow);
+  width: 0%;
+}
+
+/* ============================================================
+   Control Panel (Flexbox, gap 12px, align-items center)
+   ============================================================ */
+.control-panel {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: stretch;
+  padding: var(--padding-card);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+}
+
+/* ============================================================
+   Icon Buttons (44x44px, border-radius 50%)
+   ============================================================ */
+.btn-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 100px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--border-subtle);
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 18px;
+  transition:
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    background-color var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.btn-icon:hover {
+  color: var(--accent-blue);
+  border-color: var(--accent-blue);
+  background-color: rgba(77, 171, 247, 0.08);
+  transform: scale(1.08);
+  box-shadow: 0 0 12px rgba(77, 171, 247, 0.25);
+}
+
+.btn-icon:active { transform: scale(0.96); }
+
+/* Play button - accent-orange while playing */
+#btnPlay.playing {
+  background-color: rgba(255, 107, 53, 0.12);
+  border-color: var(--accent-orange);
+  color: var(--accent-orange);
+  box-shadow: 0 0 16px rgba(255, 107, 53, 0.3);
+}
+
+#btnPlay.playing:hover {
+  background-color: rgba(255, 107, 53, 0.2);
+  box-shadow: 0 0 24px rgba(255, 107, 53, 0.45);
+}
+
+#btnReset:hover {
+  color: var(--accent-red);
+  border-color: var(--accent-red);
+  background-color: rgba(255, 71, 87, 0.08);
+  box-shadow: 0 0 12px rgba(255, 71, 87, 0.2);
+}
+
+/* ============================================================
+   Speed Slider (custom range input)
+   ============================================================ */
+.speed-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 120px;
+}
+
+.speed-control label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.speed-value {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-blue);
+  min-width: 28px;
+  text-align: right;
+  font-family: var(--font-mono);
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--bg-secondary);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--bg-secondary);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--bg-secondary);
+}
+
+input[type="range"]::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background-color: var(--accent-blue);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: var(--accent-blue);
+  border: 2px solid var(--bg-card);
+  box-shadow: 0 0 8px rgba(77, 171, 247, 0.4);
+  cursor: pointer;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  margin-top: -6px;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: var(--accent-blue);
+  border: 2px solid var(--bg-card);
+  box-shadow: 0 0 8px rgba(77, 171, 247, 0.4);
+  cursor: pointer;
+  transition: transform var(--transition-fast);
+}
+
+input[type="range"]:hover::-webkit-slider-thumb {
+  transform: scale(1.2);
+  box-shadow: 0 0 14px rgba(77, 171, 247, 0.6);
+}
+
+input[type="range"]:hover::-moz-range-thumb { transform: scale(1.2); }
+
+/* ============================================================
+   Status Bar
+   ============================================================ */
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px var(--padding-card);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  min-height: 40px;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.status-bar.status-active { color: var(--accent-blue); border-color: var(--accent-blue); }
+.status-bar.status-found  { color: var(--accent-green); border-color: var(--accent-green); }
+.status-bar.status-error  { color: var(--accent-red); border-color: var(--accent-red); }
+
+.status-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--text-secondary);
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast);
+}
+
+.status-bar.status-active .status-indicator {
+  background-color: var(--accent-blue);
+  animation: neon-pulse 1s ease-in-out infinite;
+}
+
+.status-bar.status-found .status-indicator { background-color: var(--accent-green); }
+.status-bar.status-error .status-indicator { background-color: var(--accent-red); }
+
+#statusText {
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+/* ============================================================
+   Learning Panel (slide container)
+   ============================================================ */
+.learning-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-md);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.slides-container {
+  position: relative;
+  min-height: 200px;
+}
+
+/* ============================================================
+   Slide
+   ============================================================ */
+.slide {
+  display: none;
+  padding: var(--padding-card);
+  opacity: 0;
+  transform: translateX(40px);
+  transition: opacity 250ms ease-out, transform 250ms ease-out;
+  pointer-events: none;
+}
+
+.slide.active {
+  display: block;
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+  animation: slide-in 250ms ease-out forwards;
+}
+
+.slide-header { margin-bottom: 12px; }
+
+.slide-number {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-purple);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 4px;
+}
+
+.slide h2, .slide h3 { color: var(--text-primary); }
+
+.slide p { margin-top: 8px; font-size: 14px; }
+
+.slide ul { margin-top: 8px; padding-left: 16px; list-style: disc; }
+
+.slide ul li { font-size: 14px; color: var(--text-secondary); margin-bottom: 4px; }
+
+.slide-dots {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  padding: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.slide-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--border-subtle);
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.slide-dot.active { background-color: var(--accent-blue); transform: scale(1.25); }
+
+/* ============================================================
+   Code Tabs (JS / Python / Java)
+   ============================================================ */
+.code-tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--border-subtle);
+  background-color: var(--bg-secondary);
+  padding: 0 4px;
+}
+
+.tab-btn {
+  padding: 8px 14px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+  margin-bottom: -1px;
+}
+
+.tab-btn:hover { color: var(--text-primary); }
+.tab-btn.active { color: var(--accent-blue); border-bottom-color: var(--accent-blue); }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ============================================================
+   Code Block (JetBrains Mono, dark bg)
+   ============================================================ */
+.code-block {
+  font-family: var(--font-mono);
+  font-size: clamp(12px, 1.5vw, 14px);
+  line-height: 1.7;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  padding: var(--padding-card);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-subtle);
+  overflow-x: auto;
+  white-space: pre;
+  tab-size: 2;
+  position: relative;
+}
+
+.code-block .line {
+  display: block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  transition: background-color var(--transition-fast);
+}
+
+/* Current executing line highlight */
+.code-block .highlight {
+  background-color: rgba(77, 171, 247, 0.15);
+  border-left: 3px solid var(--accent-blue);
+  margin-left: -6px;
+  padding-left: 3px;
+}
+
+.code-block .comment { color: #666688; }
+.code-block .keyword { color: var(--accent-purple); }
+.code-block .string  { color: var(--accent-green); }
+.code-block .number  { color: var(--accent-orange); }
+.code-block .fn-name { color: var(--accent-blue); }
+
+/* ============================================================
+   Generic Card
+   ============================================================ */
+.card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: var(--padding-card);
+  transition: border-color var(--transition-fast);
+}
+
+.card:hover { border-color: rgba(77, 171, 247, 0.25); }
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ============================================================
+   Complexity Badges
+   ============================================================ */
+.complexity-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.complexity-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  text-align: center;
+}
+
+.complexity-badge .badge-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 4px;
+}
+
+.complexity-badge .badge-value {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--accent-blue);
+}
+
+/* ============================================================
+   @keyframes Animations
+   ============================================================ */
+
+/* Neon pulse - current/comparing state box-shadow glow */
+@keyframes neon-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 8px var(--accent-blue),
+      0 0 16px rgba(77, 171, 247, 0.2);
+  }
+  50% {
+    box-shadow:
+      0 0 20px var(--accent-blue),
+      0 0 40px rgba(77, 171, 247, 0.45),
+      0 0 60px rgba(77, 171, 247, 0.15);
+  }
+}
+
+/* Green neon pulse */
+@keyframes neon-pulse-green {
+  0%, 100% {
+    box-shadow: 0 0 10px var(--accent-green), 0 0 20px rgba(0, 255, 136, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 24px var(--accent-green), 0 0 48px rgba(0, 255, 136, 0.45);
+  }
+}
+
+/* Pointer bounce - translateY */
+@keyframes pointer-bounce {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-8px); }
+}
+
+/* Slide in - translateX entry */
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(-40px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Scale pop - found item finishing */
+@keyframes scale-pop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.2); }
+  100% { transform: scale(1.1); }
+}
+
+/* Bounce - found item entry */
+@keyframes bounce {
+  0%   { transform: translateY(0) scale(1); }
+  30%  { transform: translateY(-15px) scale(1.08); }
+  55%  { transform: translateY(0) scale(1); }
+  75%  { transform: translateY(-6px) scale(1.04); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* Pulse - generic scale */
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50%       { transform: scale(1.15); }
+}
+
+/* Fade in */
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Shake - wrong target */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-6px); }
+  40%       { transform: translateX(6px); }
+  60%       { transform: translateX(-4px); }
+  80%       { transform: translateX(4px); }
+}
+
+/* ============================================================
+   Responsive Breakpoints
+   ============================================================ */
+
+/* 1024px - Tablet landscape */
+@media (max-width: 1024px) {
+  .app-main { padding: 16px 20px; }
+
+  .visualization-area,
+  .visualization-layout {
+    grid-template-columns: 1fr;
+    gap: var(--gap-md);
+  }
+
+  .control-panel {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .learning-panel { order: 3; }
+  .main-section   { order: 1; }
+  .control-panel  { order: 2; }
+}
+
+/* 768px - Tablet portrait - single column */
+@media (max-width: 768px) {
+  :root {
+    --header-height: 56px;
+    --gap-lg: 16px;
+    --gap-md: 12px;
+  }
+
+  .app-header { padding: 0 16px; }
+  .logo { font-size: 16px; }
+  .app-main { padding: 12px 16px; }
+
+  .visualization-layout { grid-template-columns: 1fr; }
+
+  .array-item {
+    width: 52px;
+    height: 52px;
+    font-size: 18px;
+    border-radius: 10px;
+  }
+
+  .control-panel { flex-wrap: wrap; justify-content: center; }
+  .speed-control { width: 100%; }
+  .code-block { font-size: 12px; }
+  .complexity-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* 480px - Mobile optimized */
+@media (max-width: 480px) {
+  :root { --header-height: 52px; }
+
+  .breadcrumb { display: none; }
+  .app-main { padding: 10px 12px; }
+
+  .array-item {
+    width: 44px;
+    height: 44px;
+    font-size: 15px;
+    border-radius: 8px;
+  }
+
+  .array-container {
+    gap: 6px;
+    padding: 20px 10px 14px;
+    min-height: 100px;
+  }
+
+  .btn-icon {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    font-size: 16px;
+  }
+
+  .input-section { flex-direction: column; }
+
+  .input-group { width: 100%; min-width: unset; }
+
+  .btn-create { width: 100%; padding: 10px; text-align: center; }
+
+  .playback-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .speed-control {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    min-width: unset;
+    width: 100%;
+  }
+
+  .speed-control label { text-align: center; }
+
+  .code-block { font-size: 11px; padding: 10px; }
+
+  .complexity-grid { grid-template-columns: 1fr; }
+
+  .tab-btn { font-size: 12px; padding: 6px 10px; }
+}
+
+/* ============================================================
+   Accessibility
+   ============================================================ */
+
+/* Screen-reader only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Focus visible - keyboard navigation, high contrast */
+:focus-visible {
+  outline: 3px solid var(--accent-blue);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+button:focus-visible,
+input:focus-visible,
+.tab-btn:focus-visible {
+  outline: 3px solid var(--accent-blue);
+  outline-offset: 3px;
+}
+
+:focus:not(:focus-visible) { outline: none; }
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  :root {
+    --border-subtle: #5a5a7a;
+    --text-secondary: #c0c0d8;
+  }
+  .array-item { border-width: 3px; }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .array-item.current,
+  .array-item.comparing {
+    animation: none;
+    box-shadow: 0 0 0 3px var(--accent-blue) inset;
+  }
+
+  .pointer { animation: none; }
+}
+
+/* ============================================================
+   Utility Classes
+   ============================================================ */
+.text-accent-blue   { color: var(--accent-blue); }
+.text-accent-green  { color: var(--accent-green); }
+.text-accent-orange { color: var(--accent-orange); }
+.text-accent-red    { color: var(--accent-red); }
+.text-accent-purple { color: var(--accent-purple); }
+.text-muted         { color: var(--text-secondary); }
+
+.flex         { display: flex; }
+.flex-center  { display: flex; align-items: center; justify-content: center; }
+.flex-col     { display: flex; flex-direction: column; }
+.gap-sm       { gap: 8px; }
+.gap-md       { gap: 16px; }
+.gap-lg       { gap: 24px; }
+
+.mt-sm  { margin-top: 8px; }
+.mt-md  { margin-top: 16px; }
+.mb-sm  { margin-bottom: 8px; }
+
+.rounded      { border-radius: var(--radius-card); }
+.rounded-full { border-radius: var(--radius-full); }
+
+.font-mono { font-family: var(--font-mono); }
+.font-bold { font-weight: 700; }
+
+.hidden    { display: none !important; }
+.invisible { visibility: hidden; }
+
+.animate-fade-in { animation: fade-in 300ms ease-out forwards; }
+
+/* ============================================================
+   Button Styles (btn classes from HTML)
+   ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 100px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.btn:hover {
+  border-color: var(--accent-blue);
+  color: var(--accent-blue);
+  background-color: rgba(77, 171, 247, 0.08);
+  transform: scale(1.05);
+}
+.btn:active { transform: scale(0.96); }
+.btn-primary {
+  background-color: var(--accent-blue);
+  border-color: var(--accent-blue);
+  color: #fff;
+}
+.btn-primary:hover {
+  background-color: #3a9ae0;
+  border-color: #3a9ae0;
+  color: #fff;
+  box-shadow: 0 0 12px rgba(77, 171, 247, 0.3);
+}
+.btn-secondary {
+  background-color: transparent;
+  border-color: var(--border-subtle);
+}
+.btn-control {
+  
+}
+.btn.btn-play {
+  background-color: var(--accent-orange);
+  opacity: 0.85;
+  border-color: var(--accent-orange);
+  color: #000;
+}
+.btn.btn-play:hover {
+  background-color: #e55a28;
+  box-shadow: 0 0 12px rgba(255, 107, 53, 0.3);
+}
+.btn.btn-play.playing {
+  background-color: rgba(255, 107, 53, 0.12);
+  border-color: var(--accent-orange);
+  color: var(--accent-orange);
+  box-shadow: 0 0 16px rgba(255, 107, 53, 0.3);
+}
+.hidden { display: none !important; }
+
+/* Fix: Control panel button groups */
+.control-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.playback-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Fix: Footer spacing */
+.app-footer {
+  text-align: center;
+  padding: 24px 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+.app-footer a {
+  color: var(--accent-orange);
+  font-weight: 600;
+}
+
+/* Fix: Input fields */
+.input-section input[type="text"] {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  width: 100%;
+}
+.input-section input[type="text"]:focus {
+  border-color: var(--accent-blue);
+  outline: none;
+  box-shadow: 0 0 8px rgba(77, 171, 247, 0.2);
+}
+.input-section label {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+  display: block;
+}
+
+/* Fix: Speed slider label */
+.speed-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+.speed-control label {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+/* Theme toggle button */
+.btn-theme {
+  background: none;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 1.2rem;
+  color: var(--text-primary);
+}
+.btn-theme:hover {
+  border-color: var(--accent-blue);
+}
+
+/* Button grid - 2x2 uniform size */
+.btn-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+}
+.btn-grid .btn {
+  width: 100%;
+  min-width: unset;
+  padding: 10px 8px;
+  font-size: 0.85rem;
+}
+
+/* === layout.css === */
+/* ============================================================
+   Layout: Header, Main, Grid, and Responsive
+   ============================================================ */
+
+/* ============================================================
+   App Header
+   ============================================================ */
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-height);
+  padding: 0 clamp(16px, 4vw, 40px);
+  background-color: rgba(10, 10, 15, 0.85);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background-color var(--transition-med);
+}
+
+[data-theme="light"] .app-header {
+  background-color: rgba(245, 245, 250, 0.85);
+}
+
+.logo {
+  font-size: clamp(20px, 3vw, 28px);
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.logo span { 
+  color: var(--accent-blue); 
+}
+
+.breadcrumb { 
+  display: flex; 
+  align-items: center; 
+  gap: 8px; 
+}
+
+.step-counter {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+.header-actions { 
+  display: flex; 
+  align-items: center; 
+  gap: 8px; 
+}
+
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.theme-toggle:hover {
+  color: var(--accent-blue);
+  border-color: var(--accent-blue);
+  background-color: rgba(77, 171, 247, 0.08);
+}
+
+/* ============================================================
+   App Main
+   ============================================================ */
+
+.app-main {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: clamp(16px, 3vw, 32px) clamp(16px, 4vw, 40px);
+}
+
+/* ============================================================
+   Visualization Layout (CSS Grid)
+   ============================================================ */
+
+.visualization-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--gap-lg);
+  align-items: start;
+}
+
+.main-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-md);
+}
+
+/* ============================================================
+   Responsive Breakpoints
+   ============================================================ */
+
+/* 1024px - Tablet landscape */
+@media (max-width: 1024px) {
+  .app-main { 
+    padding: 16px 20px; 
+  }
+
+  .visualization-layout {
+    grid-template-columns: 1fr;
+    gap: var(--gap-md);
+  }
+
+  .control-panel {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .learning-panel { order: 3; }
+  .main-section   { order: 1; }
+  .control-panel  { order: 2; }
+}
+
+/* 768px - Tablet portrait - single column */
+@media (max-width: 768px) {
+  :root {
+    --header-height: 56px;
+    --gap-lg: 16px;
+    --gap-md: 12px;
+  }
+
+  .app-header { padding: 0 16px; }
+  .logo { font-size: 16px; }
+  .app-main { padding: 12px 16px; }
+
+  .visualization-layout { grid-template-columns: 1fr; }
+}
+
+/* 480px - Mobile optimized */
+@media (max-width: 480px) {
+  :root { --header-height: 52px; }
+
+  .breadcrumb { display: none; }
+  .app-main { padding: 10px 12px; }
+}
+
+/* Mobile: 학습 패널을 시각화 위로 */
+@media (max-width: 768px) {
+  .learning-panel {
+    order: -1;
+  }
+  .control-panel {
+    order: 3;
+  }
+}
+
+/* Header content wrapper */
+.header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  gap: 16px;
+}
+
+.header-content h1.logo {
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* === slides.css === */
+/* ============================================================
+   Learning Panel (slide container)
+   ============================================================ */
+.learning-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-md);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.slides-container {
+  position: relative;
+  min-height: 200px;
+}
+
+/* ============================================================
+   Slide
+   ============================================================ */
+.slide {
+  display: none;
+  padding: var(--padding-card);
+  opacity: 0;
+  transform: translateX(40px);
+  transition: opacity 250ms ease-out, transform 250ms ease-out;
+  pointer-events: none;
+}
+
+.slide.active {
+  display: block;
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+  animation: slide-in 250ms ease-out forwards;
+}
+
+.slide-header { margin-bottom: 12px; }
+
+.slide-number {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-purple);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 4px;
+}
+
+.slide h2, .slide h3 { color: var(--text-primary); }
+
+.slide p { margin-top: 8px; font-size: 14px; }
+
+.slide ul { margin-top: 8px; padding-left: 16px; list-style: disc; }
+
+.slide ul li { font-size: 14px; color: var(--text-secondary); margin-bottom: 4px; }
+
+.slide-dots {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  padding: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.slide-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--border-subtle);
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.slide-dot.active { background-color: var(--accent-blue); transform: scale(1.25); }
+
+/* ============================================================
+   Code Tabs (JS / Python / Java)
+   ============================================================ */
+.code-tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--border-subtle);
+  background-color: var(--bg-secondary);
+  padding: 0 4px;
+}
+
+.tab-btn {
+  padding: 8px 14px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+  margin-bottom: -1px;
+}
+
+.tab-btn:hover { color: var(--text-primary); }
+.tab-btn.active { color: var(--accent-blue); border-bottom-color: var(--accent-blue); }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ============================================================
+   Code Block (JetBrains Mono, dark bg)
+   ============================================================ */
+.code-block {
+  font-family: var(--font-mono);
+  font-size: clamp(12px, 1.5vw, 14px);
+  line-height: 1.7;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  padding: var(--padding-card);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-subtle);
+  overflow-x: auto;
+  white-space: pre;
+  tab-size: 2;
+  position: relative;
+}
+
+.code-block .line {
+  display: block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  transition: background-color var(--transition-fast);
+}
+
+/* Current executing line highlight */
+.code-block .highlight {
+  background-color: rgba(77, 171, 247, 0.15);
+  border-left: 3px solid var(--accent-blue);
+  margin-left: -6px;
+  padding-left: 3px;
+}
+
+.code-block .comment { color: #666688; }
+.code-block .keyword { color: var(--accent-purple); }
+.code-block .string  { color: var(--accent-green); }
+.code-block .number  { color: var(--accent-orange); }
+.code-block .fn-name { color: var(--accent-blue); }
+
+
+/* === variables.css === */
+/* ============================================================
+   CSS Custom Properties & Theme Variables
+   ============================================================ */
+
+/* Google Fonts Import */
+@import url(https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap);
+
+/* Dark theme (default) */
+:root {
+  /* Color system - dark theme */
+  --bg-primary:    #0a0a0f;
+  --bg-secondary:  #12121a;
+  --bg-card:       #1a1a2e;
+  --text-primary:  #e8e8f0;
+  --text-secondary:#8888a0;
+  --border-subtle: #2d2d4a;
+
+  /* Accent palette */
+  --accent-orange: #f97316;
+  --accent-green:  #00ff88;
+  --accent-blue:   #2563eb;
+  --accent-red:    #ff4757;
+  --accent-purple: #b44dff;
+  --accent-amber:  #fbbf24;
+
+  /* Semantic state colors */
+  --state-unsearched: #334155;
+  --state-current:    var(--accent-blue);
+  --state-found:      var(--accent-green);
+  --state-not-found:  var(--accent-red);
+
+  /* Layout */
+  --max-width:       1200px;
+  --gap-card:        10px;
+  --gap-section:     20px;
+  --gap-md:          16px;
+  --gap-lg:          24px;
+  --radius-sm:       6px;
+  --radius-card:     12px;
+  --radius-full:     50%;
+  --padding-card:    16px;
+  --header-height:   64px;
+
+  /* Animation timing */
+  --transition-fast: 150ms ease;
+  --transition-med:  300ms ease;
+  --transition-slow: 400ms ease-in-out;
+
+  /* Typography */
+  --font-display: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono:    JetBrains Mono, Fira Code, Cascadia Code, monospace;
+
+  /* Z-index */
+  --z-header:  100;
+  --z-tooltip: 200;
+  --z-modal:   300;
+}
+
+/* Light Theme */
+[data-theme="light"] {
+  --bg-primary:    #f5f5fa;
+  --bg-secondary:  #eaeaf5;
+  --bg-card:       #ffffff;
+  --text-primary:  #1a1a2e;
+  --text-secondary:#555570;
+  --border-subtle: #c8c8e0;
+
+  --accent-orange: #e85d20;
+  --accent-green:  #00c96a;
+  --accent-blue:   #1a7fd4;
+  --accent-red:    #d63042;
+  --accent-purple: #8b22e6;
+  --accent-amber:  #d4900a;
+
+  --state-unsearched: #cbd5e1;
+  --state-current:    var(--accent-blue);
+  --state-found:      var(--accent-green);
+  --state-not-found:  var(--accent-red);
+}
+
+</style>
+</head>
+<body class="learning-app dark-theme">
+  <header class="app-header" role="banner">
+    <div class="header-content">
+      <h1 class="logo">선형탐색 (Linear Search)</h1>
+      <nav class="breadcrumb">
+        <span class="step-counter"><span id="stepCounter">Step 0/9</span></span>
+      </nav>
+      <button id="btnThemeToggle" class="btn-theme" aria-label="테마 토글">
+        <span class="theme-icon">🌙</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main visualization-layout" role="main">
+
+    <section class="visualization-area">
+      <div class="input-section">
+        <div class="input-group">
+          <label for="inputArray">배열:</label>
+          <input 
+            id="inputArray" 
+            type="text" 
+            placeholder="예: 3, 7, 1, 9, 5, 2"
+            aria-label="배열 입력"
+            value="3, 7, 1, 9, 5, 2, 8, 4"
+          >
+        </div>
+        <div class="input-group">
+          <label for="inputTarget">찾을 값:</label>
+          <input 
+            id="inputTarget" 
+            type="number" 
+            placeholder="예: 5"
+            aria-label="찾을 값 입력"
+            value="5"
+          >
+        </div>
+        <div class="input-buttons">
+          <button id="btnCreate" class="btn btn-primary" aria-label="배열 생성">생성</button>
+          <button id="btnRandom" class="btn btn-secondary" aria-label="랜덤 배열 생성">랜덤</button>
+        </div>
+      </div>
+
+      <div class="array-section">
+        <div id="array-container" class="array-container" role="region" aria-label="배열 시각화 영역">
+          <div class="pointer" id="pointer"></div>
+        </div>
+      </div>
+
+      <div class="status-bar">
+        <p id="statusText" class="status-text">배열을 입력하고 생성 버튼을 클릭하세요.</p>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-bar" id="progressBar">
+          <div class="progress-fill"></div>
+        </div>
+        <span class="progress-label" id="progressLabel">준비됨</span>
+      </div>
+    </section>
+
+    <aside class="control-panel" >
+      <div class="btn-grid">
+        <button id="btnPrev" class="btn" aria-label="이전 단계">◀ 이전</button>
+        <button id="btnNext" class="btn" aria-label="다음 단계">다음 ▶</button>
+        <button id="btnPlay" class="btn btn-play" aria-label="탐색 시작">재생</button>
+        <button id="btnPause" class="btn btn-play hidden" aria-label="일시정지">일시정지</button>
+        <button id="btnReset" class="btn" aria-label="초기화">초기화</button>
+      </div>
+
+
+      <div class="speed-control">
+        <label for="sliderSpeed">속도:</label>
+        <input 
+          id="sliderSpeed" 
+          type="range" 
+          min="0.5" 
+          max="3" 
+          step="0.1" 
+          value="1"
+          aria-label="재생 속도 조절"
+        >
+        <span id="speedLabel" class="speed-label">1.0x</span>
+      </div>
+    </aside>
+  </main>
+
+
+  <div 
+    id="status-announce" 
+    role="status" 
+    aria-live="polite" 
+    aria-atomic="true" 
+    class="sr-only"
+  ></div>
+
+  
+  
+  
+  
+  
+  
+<script>
+// === app.js ===
+// ============================================================
+// app.js - 진입점 및 애플리케이션 초기화
+// ============================================================
+
+/**
+ * AppMain
+ * 애플리케이션의 진입점
+ */
+class AppMain {
+	static initSlides() {
+		if (typeof initializeSlides === "function") {
+			initializeSlides("slides-container");
+		}
+	}
+	static init() {
+		return new UIManager();
+	}
+}
+
+// DOM 로드 완료 후 애플리케이션 초기화
+document.addEventListener("DOMContentLoaded", () => {
+	AppMain.initSlides();
+	window.app = AppMain.init();
+});
+
+// === ArrayRenderer.js ===
+// ============================================================
+// ArrayRenderer - 배열 시각화 및 DOM 렌더링
+// ============================================================
+
+/**
+ * ArrayRenderer
+ * 배열의 상태를 DOM 요소로 렌더링하고 스타일을 관리
+ */
+class ArrayRenderer {
+	/**
+	 * 생성자
+	 * @param {string} id - 컨테이너 엘리먼트의 ID
+	 */
+	constructor(id) {
+		this.container = document.getElementById(id);
+		this.items = [];
+	}
+
+	/**
+	 * 배열을 DOM으로 렌더링
+	 * @param {number[]} array - 렌더링할 배열
+	 */
+	render(array) {
+		this.container.innerHTML = "";
+		this.items = [];
+		// 포인터 요소 재생성 (innerHTML 초기화 후)
+		const pointerEl = document.createElement("div");
+		pointerEl.classList.add("pointer");
+		pointerEl.id = "pointer";
+		pointerEl.style.display = "none";
+		this.container.appendChild(pointerEl);
+		// 배열 아이템 생성
+		array.forEach((v, i) => {
+			const el = document.createElement("div");
+			el.classList.add("array-item", "unsearched");
+			el.dataset.index = i;
+			const vs = document.createElement("span");
+			vs.classList.add("array-item-value");
+			vs.textContent = v;
+			const is2 = document.createElement("span");
+			is2.classList.add("array-item-index");
+			is2.textContent = i;
+			el.appendChild(vs);
+			el.appendChild(is2);
+			this.container.appendChild(el);
+			this.items.push(el);
+		});
+		// 배열 길이에 따라 아이템 크기 동적 조절
+		const gap = 8;
+		const containerWidth = this.container.clientWidth - 32; // padding
+		const maxItemSize = Math.floor((containerWidth - gap * (array.length - 1)) / array.length);
+		const itemSize = Math.max(36, Math.min(60, maxItemSize));
+		this.items.forEach(el => {
+			el.style.width = itemSize + "px";
+			el.style.height = itemSize + "px";
+			if (itemSize < 45) el.style.fontSize = "14px";
+		});
+	}
+
+	/**
+	 * 단계 정보에 따라 배열 아이템의 상태를 업데이트
+	 * @param {object} si - StepInfo 객체
+	 */
+	setState(si) {
+		if (!si) return;
+		this.items.forEach((el, i) => {
+			el.classList.remove("current", "found", "not-found");
+			if (i < si.index) el.classList.add("visited");
+			else if (i === si.index)
+				el.classList.add(si.isMatch ? "found" : "current");
+		});
+		if (si.isCompleted && !si.isMatch) {
+			this.items.forEach((el) => {
+				if (!el.classList.contains("visited")) el.classList.add("not-found");
+			});
+		}
+		this._updatePointer(si.index, si.isMatch);
+	}
+
+	/**
+	 * 포인터 위치 및 스타일 업데이트
+	 * @private
+	 * @param {number} index - 포인터가 가리킬 인덱스
+	 * @param {boolean} isMatch - 매칭 여부
+	 */
+	_updatePointer(index, isMatch) {
+		const pointer = this.container
+			? this.container.querySelector(".pointer")
+			: null;
+		if (!pointer || index < 0 || index >= this.items.length) return;
+		const targetEl = this.items[index];
+		if (!targetEl) return;
+		const containerRect = this.container.getBoundingClientRect();
+		const itemRect = targetEl.getBoundingClientRect();
+		const leftOffset =
+			itemRect.left - containerRect.left + itemRect.width / 2 - 16;
+		pointer.style.left = leftOffset + "px";
+		pointer.style.color = isMatch
+			? "var(--accent-green)"
+			: "var(--accent-blue)";
+		pointer.style.display = "flex";
+		if (isMatch) {
+			pointer.style.animation = "none";
+		} else {
+			pointer.style.animation = "pointer-bounce 0.8s ease-in-out infinite";
+		}
+	}
+
+	/**
+	 * 배열 아이템들의 스타일을 초기 상태로 리셋
+	 */
+	reset() {
+		this.items.forEach((el) =>
+			el.classList.remove("current", "found", "visited", "not-found"),
+		);
+		const pointer = this.container
+			? this.container.querySelector(".pointer")
+			: null;
+		if (pointer) {
+			pointer.style.display = "none";
+			pointer.style.animation = "pointer-bounce 0.8s ease-in-out infinite";
+		}
+	}
+
+	/**
+	 * 컨테이너 초기화 (모든 요소 제거)
+	 */
+	clear() {
+		this.container.innerHTML = "";
+		this.items = [];
+	}
+}
+
+// === LinearSearchTracer.js ===
+// ============================================================
+// LinearSearchTracer - 선형탐색 알고리즘 상태 관리
+// ============================================================
+
+/**
+ * LinearSearchTracer
+ * 배열에서 목표값을 찾는 선형 탐색 알고리즘 실행 및 상태 추적
+ */
+class LinearSearchTracer {
+	/**
+	 * 생성자
+	 * @param {number[]} array - 탐색 대상 배열 (기본값: 빈 배열)
+	 * @param {number} target - 찾을 값 (기본값: -1)
+	 */
+	constructor(array = [], target = -1) {
+		this.array = array;
+		this.target = target;
+		this.currentIndex = -1; // -1: 탐색 미시작
+		this.foundIndex = -1; // -1: 미발견
+		this.steps = []; // 각 단계별 정보 기록
+		this.isCompleted = false; // 탐색 완료 여부
+		this.totalSteps = array.length;
+	}
+
+	/**
+	 * 배열과 목표값을 설정하고 상태 초기화
+	 * @param {number[]} newArray - 새로운 배열
+	 * @param {number} newTarget - 새로운 목표값
+	 */
+	setArrayAndTarget(newArray, newTarget) {
+		this.array = newArray;
+		this.target = newTarget;
+		this.currentIndex = -1;
+		this.foundIndex = -1;
+		this.steps = [];
+		this.isCompleted = false;
+		this.totalSteps = newArray.length;
+	}
+
+	/**
+	 * 다음 단계 실행
+	 * @returns {object} StepInfo 객체
+	 *   - index: 현재 확인하는 인덱스
+	 *   - value: 해당 인덱스의 값
+	 *   - target: 찾는 값
+	 *   - isMatch: 현재값과 target이 일치하는지
+	 *   - isCompleted: 탐색이 완료되었는지
+	 *   - comparisons: 지금까지의 비교 횟수
+	 */
+	next() {
+		// 이미 완료된 경우 상태 반환 (진행하지 않음)
+		if (this.isCompleted) {
+			return this.getCurrentStep();
+		}
+
+		// 다음 인덱스로 이동
+		this.currentIndex++;
+
+		// 배열 범위를 벗어난 경우
+		if (this.currentIndex >= this.array.length) {
+			this.currentIndex = this.array.length - 1; // 마지막 인덱스로 조정
+			this.isCompleted = true;
+			return {
+				index: this.currentIndex,
+				value: this.array[this.currentIndex],
+				target: this.target,
+				isMatch: false,
+				isCompleted: true,
+				comparisons: this.steps.length,
+			};
+		}
+
+		const currentValue = this.array[this.currentIndex];
+		const isMatch = currentValue === this.target;
+
+		const stepInfo = {
+			index: this.currentIndex,
+			value: currentValue,
+			target: this.target,
+			isMatch: isMatch,
+			isCompleted: isMatch, // 일치하면 탐색 완료
+			comparisons: this.steps.length + 1,
+		};
+
+		// 단계 기록
+		this.steps.push(stepInfo);
+
+		// 일치하거나 마지막 요소인 경우 완료
+		if (isMatch || this.currentIndex === this.array.length - 1) {
+			this.isCompleted = true;
+			if (isMatch) {
+				this.foundIndex = this.currentIndex;
+			}
+		}
+
+		return stepInfo;
+	}
+
+	/**
+	 * 이전 단계로 되돌리기
+	 * @returns {object|null} 이전 단계의 StepInfo, 또는 null
+	 */
+	prev() {
+		// 단계가 없는 경우
+		if (this.steps.length === 0) {
+			return null;
+		}
+
+		// 현재 상태 이전으로 복구
+		this.steps.pop(); // 마지막 단계 제거
+		this.currentIndex--;
+		this.isCompleted = false;
+
+		// foundIndex 재계산
+		this.foundIndex = -1;
+		for (const step of this.steps) {
+			if (step.isMatch) {
+				this.foundIndex = step.index;
+				break;
+			}
+		}
+
+		// 이전 단계 정보 반환
+		if (this.currentIndex >= 0) {
+			return this.steps[this.currentIndex];
+		}
+
+		return null;
+	}
+
+	/**
+	 * 현재 단계 정보 반환
+	 * @returns {object|null} 현재 StepInfo, 또는 null (미시작 상태)
+	 */
+	getCurrentStep() {
+		if (this.steps.length === 0) {
+			return null;
+		}
+		return this.steps[this.steps.length - 1];
+	}
+
+	/**
+	 * 전체 상태 초기화
+	 */
+	reset() {
+		this.currentIndex = -1;
+		this.foundIndex = -1;
+		this.steps = [];
+		this.isCompleted = false;
+	}
+
+	/**
+	 * 전체 단계 수 반환 (배열 길이)
+	 * @returns {number}
+	 */
+	getTotalSteps() {
+		return this.totalSteps;
+	}
+
+	/**
+	 * 지금까지 진행한 단계 수 반환
+	 * @returns {number}
+	 */
+	getProgressSteps() {
+		return this.steps.length;
+	}
+
+	/**
+	 * 탐색 결과: 찾은 인덱스 반환
+	 * @returns {number} 찾은 인덱스, 또는 -1 (미발견)
+	 */
+	getFoundIndex() {
+		return this.foundIndex;
+	}
+
+	/**
+	 * 전체 단계 히스토리 반환
+	 * @returns {array}
+	 */
+	getStepsHistory() {
+		return [...this.steps];
+	}
+}
+
+// === PlayerController.js ===
+// ============================================================
+// PlayerController - 단계별 재생 및 제어
+// ============================================================
+
+/**
+ * PlayerController
+ * LinearSearchTracer와 ArrayRenderer를 연결하여 단계별 재생을 제어
+ */
+class PlayerController {
+	/**
+	 * 생성자
+	 * @param {LinearSearchTracer} tracer - 탐색 알고리즘 인스턴스
+	 * @param {ArrayRenderer} renderer - 렌더러 인스턴스
+	 */
+	constructor(tracer, renderer) {
+		this.tracer = tracer;
+		this.renderer = renderer;
+		this.isPlaying = false;
+		this.timerId = null;
+		this.speed = 1;
+		this.baseDelay = 800;
+		this.onStepCallback = null;
+		this.onCompleteCallback = null;
+	}
+
+	/**
+	 * 단계 진행 및 완료 콜백 설정
+	 * @param {function} onStep - 단계 진행 시 호출
+	 * @param {function} onComplete - 탐색 완료 시 호출
+	 */
+	setCallbacks(onStep, onComplete) {
+		this.onStepCallback = onStep;
+		this.onCompleteCallback = onComplete;
+	}
+
+	/**
+	 * 자동 재생 시작
+	 */
+	play() {
+		if (this.isPlaying || this.tracer.isCompleted) return;
+		this.isPlaying = true;
+		this._scheduleNext();
+	}
+
+	/**
+	 * 자동 재생 일시정지
+	 */
+	pause() {
+		this.isPlaying = false;
+		if (this.timerId) {
+			clearTimeout(this.timerId);
+			this.timerId = null;
+		}
+	}
+
+	/**
+	 * 다음 단계로 진행
+	 * @returns {object|null} StepInfo 또는 null
+	 */
+	next() {
+		if (this.tracer.isCompleted) return null;
+		const si = this.tracer.next();
+		this.renderer.setState(si);
+		if (this.onStepCallback) this.onStepCallback(si);
+		if (si.isCompleted && this.onCompleteCallback) {
+			this.isPlaying = false;
+			this.onCompleteCallback(si);
+		}
+		return si;
+	}
+
+	/**
+	 * 이전 단계로 돌아가기
+	 * @returns {object|null} StepInfo 또는 null
+	 */
+	prev() {
+		const si = this.tracer.prev();
+		if (si) {
+			this.renderer.reset();
+			this.tracer.getStepsHistory().forEach((s) => this.renderer.setState(s));
+		} else {
+			this.renderer.reset();
+		}
+		if (this.onStepCallback) this.onStepCallback(si);
+		return si;
+	}
+
+	/**
+	 * 전체 상태 초기화
+	 */
+	reset() {
+		this.pause();
+		this.tracer.reset();
+		this.renderer.reset();
+		if (this.onStepCallback) this.onStepCallback(null);
+	}
+
+	/**
+	 * 재생 속도 설정 (0.5 ~ 3.0)
+	 * @param {number} s - 재생 속도 배수
+	 */
+	setSpeed(s) {
+		this.speed = Math.max(0.5, Math.min(3, s));
+	}
+
+	/**
+	 * 현재 속도에 따른 지연 시간 계산 (ms)
+	 * @returns {number}
+	 */
+	getDelay() {
+		return this.baseDelay / this.speed;
+	}
+
+	/**
+	 * 다음 단계를 스케줄링 (재생 중일 때 호출)
+	 * @private
+	 */
+	_scheduleNext() {
+		if (!this.isPlaying) return;
+		this.timerId = setTimeout(() => {
+			const si = this.next();
+			if (si && !si.isCompleted) {
+				this._scheduleNext();
+			} else {
+				this.isPlaying = false;
+			}
+		}, this.getDelay());
+	}
+}
+
+// === SlideData.js ===
+/**
+ * 학습 슬라이드 데이터
+ * - 슬라이드 콘텐츠를 구조화된 데이터로 정의
+ * - UIManager에서 동적으로 렌더링
+ */
+
+const SLIDE_DATA = [
+	{
+		id: 1,
+		title: "실생활 비유",
+		type: "scenario",
+		content: "카카오톡에서 친구를 찾는 상황을 생각해봅시다.",
+		scenario: {
+			title: "상황:",
+			description:
+				"친구 목록을 위에서부터 한 명씩 확인하면서 홍길동을 찾습니다.",
+			items: ["김유미 - 아니네요", "박민준 - 아니네요", "홍길동 - 찾았어요!"],
+			conclusion: "이것이 <strong>선형탐색</strong>입니다!",
+		},
+	},
+
+	{
+		id: 2,
+		title: "알고리즘 설명",
+		type: "algorithm",
+		content: "선형탐색은 처음부터 끝까지 순서대로 확인합니다.",
+		steps: [
+			{
+				number: "Step 1",
+				description: "배열의 첫 번째 요소에서 시작",
+			},
+			{
+				number: "Step 2",
+				description: "현재 요소가 목표값과 일치하는지 확인",
+			},
+			{
+				number: "Step 3",
+				description: "일치하면 인덱스 반환, 아니면 다음 요소로 이동",
+			},
+			{
+				number: "Step 4",
+				description: "배열의 끝까지 반복",
+			},
+		],
+	},
+
+	{
+		id: 3,
+		title: "인터랙티브 시뮬레이션",
+		type: "simulation",
+		content: "아래 섹션에서 직접 배열을 입력하고 탐색을 시작하세요!",
+		hint: "배열을 입력 후 생성 버튼을 클릭하면 시뮬레이션이 시작됩니다.",
+	},
+
+	{
+		id: 4,
+		title: "코드 구현",
+		type: "code",
+		content: "선형탐색은 간단한 반복 구조로 구현됩니다.",
+		codes: {
+			javascript: `function linearSearch(arr, target) {
+  for (let i = 0; i < arr.length; i++) {
+    if (arr[i] === target) {
+      return i;
+    }
+  }
+  return -1;
+}`,
+			python: `def linear_search(arr, target):
+    for i in range(len(arr)):
+        if arr[i] == target:
+            return i
+    return -1`,
+			java: `public static int linearSearch(int[] arr, int target) {
+    for (int i = 0; i < arr.length; i++) {
+        if (arr[i] == target) {
+            return i;
+        }
+    }
+    return -1;
+}`,
+		},
+	},
+
+	{
+		id: 5,
+		title: "시간복잡도 분석",
+		type: "complexity",
+		content: "선형탐색의 시간복잡도를 분석해봅시다.",
+		complexities: [
+			{
+				case: "최선",
+				complexity: "O(1)",
+				description: "첫 번째 요소가 목표값",
+			},
+			{
+				case: "평균",
+				complexity: "O(n)",
+				description: "평균적으로 배열 절반 확인",
+			},
+			{
+				case: "최악",
+				complexity: "O(n)",
+				description: "마지막 요소가 목표값 또는 없음",
+			},
+			{
+				case: "공간",
+				complexity: "O(1)",
+				description: "추가 메모리 불필요",
+			},
+		],
+		note: '다음: <a href="/binary-search.html">이진탐색</a>',
+	},
+];
+
+/**
+ * 슬라이드 렌더링 함수
+ * @param {Object} slideData - 슬라이드 데이터
+ * @returns {HTMLElement} 렌더링된 슬라이드 article 요소
+ */
+function renderSlide(slideData) {
+	const article = document.createElement("article");
+	article.classList.add("slide");
+	article.setAttribute("data-step", slideData.id);
+
+	const heading = document.createElement("h2");
+	heading.textContent = slideData.title;
+	article.appendChild(heading);
+
+	const contentDiv = document.createElement("div");
+	contentDiv.classList.add("slide-content");
+
+	// 타입별 렌더링
+	switch (slideData.type) {
+		case "scenario":
+			contentDiv.innerHTML = `
+        <p>${slideData.content}</p>
+        <div class="scenario-box">
+          <p><strong>${slideData.scenario.title}</strong> ${slideData.scenario.description}</p>
+          <ul>
+            ${slideData.scenario.items.map((item) => `<li>${item}</li>`).join("")}
+          </ul>
+          <p>${slideData.scenario.conclusion}</p>
+        </div>
+      `;
+			break;
+
+		case "algorithm":
+			contentDiv.innerHTML = `
+        <p>${slideData.content}</p>
+        <div class="algorithm-diagram">
+          ${slideData.steps
+						.map(
+							(step, idx) => `
+            <div class="diagram-step">
+              <span class="step-number">${step.number}</span>
+              <p>${step.description}</p>
+            </div>
+            ${idx < slideData.steps.length - 1 ? '<div class="diagram-arrow">&#x2193;</div>' : ""}
+          `,
+						)
+						.join("")}
+        </div>
+      `;
+			break;
+
+		case "simulation":
+			contentDiv.innerHTML = `
+        <p>${slideData.content}</p>
+        <div class="simulation-hint">
+          <p>${slideData.hint}</p>
+        </div>
+      `;
+			break;
+
+		case "code": {
+			const languages = Object.keys(slideData.codes);
+			contentDiv.innerHTML = `
+        <p>${slideData.content}</p>
+        <div class="code-tabs">
+          ${languages
+						.map(
+							(lang, idx) => `
+            <button class="code-tab-btn ${idx === 0 ? "active" : ""}" data-lang="${lang}">
+              ${lang.charAt(0).toUpperCase() + lang.slice(1)}
+            </button>
+          `,
+						)
+						.join("")}
+        </div>
+        ${languages
+					.map(
+						(lang, idx) => `
+          <pre><code class="code-block ${idx === 0 ? "" : "hidden"}" data-lang="${lang}">${escapeHtml(slideData.codes[lang])}</code></pre>
+        `,
+					)
+					.join("")}
+      `;
+			break;
+		}
+
+		case "complexity":
+			contentDiv.innerHTML = `
+        <p>${slideData.content}</p>
+        <div class="complexity-analysis">
+          <table class="complexity-table">
+            <thead>
+              <tr>
+                <th>경우</th>
+                <th>시간복잡도</th>
+                <th>설명</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${slideData.complexities
+								.map(
+									(c) => `
+                <tr>
+                  <td>${c.case}</td>
+                  <td>${c.complexity}</td>
+                  <td>${c.description}</td>
+                </tr>
+              `,
+								)
+								.join("")}
+            </tbody>
+          </table>
+          <p class="complexity-note">${slideData.note}</p>
+        </div>
+      `;
+			break;
+
+		default:
+			contentDiv.textContent = slideData.content;
+	}
+
+	article.appendChild(contentDiv);
+	return article;
+}
+
+/**
+ * HTML 특수문자 이스케이프
+ * @param {string} text - 이스케이프할 텍스트
+ * @returns {string} 이스케이프된 텍스트
+ */
+function escapeHtml(text) {
+	const map = {
+		"&": "&amp;",
+		"<": "&lt;",
+		">": "&gt;",
+		'"': "&quot;",
+		"'": "&#039;",
+	};
+	return text.replace(/[&<>"']/g, (char) => map[char]);
+}
+
+/**
+ * 슬라이드 컨테이너 초기화
+ * @param {string} containerId - 컨테이너 ID
+ */
+function initializeSlides(containerId = "slides-container") {
+	const container = document.getElementById(containerId);
+	if (!container) return;
+
+	// 기존 슬라이드 제거
+	container.innerHTML = "";
+
+	// 슬라이드 데이터로부터 슬라이드 생성
+	SLIDE_DATA.forEach((slideData, index) => {
+		const slide = renderSlide(slideData);
+		if (index === 0) {
+			slide.classList.add("active");
+		}
+		container.appendChild(slide);
+	});
+}
+
+// === UIManager.js ===
+// ============================================================
+// UIManager - UI 요소 관리 및 이벤트 처리
+// ============================================================
+
+// Part D: UIManager
+class UIManager {
+	constructor() {
+		this.tracer = new LinearSearchTracer();
+		this.renderer = new ArrayRenderer("array-container");
+		this.player = new PlayerController(this.tracer, this.renderer);
+		this.currentSlide = 0;
+		this.totalSlides = 5;
+		this._cacheEls();
+		this._bindEvents();
+		this._setupPlayer();
+		this._loadSettings();
+		this._initDefault();
+	}
+	_cacheEls() {
+		const g = (id) => document.getElementById(id);
+		this.els = {
+			inputArray: g("inputArray"),
+			inputTarget: g("inputTarget"),
+			btnCreate: g("btnCreate"),
+			btnRandom: g("btnRandom"),
+			btnPrev: g("btnPrev"),
+			btnNext: g("btnNext"),
+			btnPlay: g("btnPlay"),
+			btnPause: g("btnPause"),
+			btnReset: g("btnReset"),
+			sliderSpeed: g("sliderSpeed"),
+			speedLabel: g("speedLabel"),
+			statusText: g("statusText"),
+			progressBar: g("progressBar"),
+			progressFill: g("progressBar")
+				? g("progressBar").querySelector(".progress-fill")
+				: null,
+			progressLabel: g("progressLabel"),
+			statusAnnounce: g("status-announce"),
+			slidePrev: g("slidePrev"),
+			slideNext: g("slideNext"),
+			stepCounter: g("stepCounter"),
+			themeToggle: g("btnThemeToggle"),
+			slides: document.querySelectorAll(".slide"),
+		};
+	}
+	_bindEvents() {
+		const on = (el, fn) => {
+			if (el) el.addEventListener("click", fn);
+		};
+		on(this.els.btnCreate, () => this._handleCreate());
+		on(this.els.btnRandom, () => this._handleRandom());
+		on(this.els.btnPrev, () => this._handlePrevStep());
+		on(this.els.btnNext, () => this._handleNextStep());
+		on(this.els.btnPlay, () => this._handlePlay());
+		on(this.els.btnPause, () => this._handlePause());
+		on(this.els.btnReset, () => this._handleReset());
+		on(this.els.slidePrev, () => this._prevSlide());
+		on(this.els.slideNext, () => this._nextSlide());
+		on(this.els.themeToggle, () => this._toggleTheme());
+		if (this.els.sliderSpeed)
+			this.els.sliderSpeed.addEventListener("input", (e) => {
+				const sp = parseFloat(e.target.value);
+				this.player.setSpeed(sp);
+				if (this.els.speedLabel)
+					this.els.speedLabel.textContent = sp.toFixed(1) + "x";
+				this._saveSettings();
+			});
+		document.addEventListener("keydown", (e) => this._handleKey(e));
+	}
+	_setupPlayer() {
+		this.player.setCallbacks(
+			(s) => this._updateUI(s),
+			(s) => this._onComplete(s),
+		);
+	}
+	_handleCreate() {
+		const aStr = this.els.inputArray ? this.els.inputArray.value : "";
+		const tStr = this.els.inputTarget ? this.els.inputTarget.value : "";
+		const arr = aStr
+			.split(",")
+			.map((s) => parseInt(s.trim(), 10))
+			.filter((n) => !isNaN(n));
+		const tgt = parseInt(tStr.trim(), 10);
+		if (arr.length === 0 || isNaN(tgt)) {
+			this._status("Please enter a valid array and target.", "error");
+			return;
+		}
+		this.tracer.setArrayAndTarget(arr, tgt);
+		this.renderer.render(arr);
+		this.player.reset();
+		this._status(
+			"Searching for " + tgt + " in [" + arr.join(", ") + "]",
+			"info",
+		);
+		this._updateProgress();
+	}
+	_handleRandom() {
+		const len = Math.floor(Math.random() * 6) + 5;
+		const arr = Array.from(
+			{ length: len },
+			() => Math.floor(Math.random() * 99) + 1,
+		);
+		const tgt =
+			Math.random() < 0.7
+				? arr[Math.floor(Math.random() * arr.length)]
+				: Math.floor(Math.random() * 99) + 1;
+		if (this.els.inputArray) this.els.inputArray.value = arr.join(", ");
+		if (this.els.inputTarget) this.els.inputTarget.value = tgt;
+		this._handleCreate();
+	}
+	_handleNextStep() {
+		if (this.tracer.array.length === 0) {
+			this._status("Create an array first.", "error");
+			return;
+		}
+		this.player.next();
+	}
+	_handlePrevStep() {
+		this.player.prev();
+	}
+	_handlePlay() {
+		if (this.tracer.array.length === 0) {
+			this._status("Create an array first.", "error");
+			return;
+		}
+		this.player.play();
+		if (this.els.btnPlay) this.els.btnPlay.classList.add("playing");
+		this._status("Auto search running...", "info");
+	}
+	_handlePause() {
+		this.player.pause();
+		if (this.els.btnPlay) this.els.btnPlay.classList.remove("playing");
+		this._status("Paused", "info");
+	}
+	_handleReset() {
+		this.player.reset();
+		if (this.els.btnPlay) this.els.btnPlay.classList.remove("playing");
+		this._status("Reset. Ready to start.", "info");
+		this._updateProgress();
+	}
+	_updateUI(si) {
+		if (!si) {
+			this._status("Ready. Press Next to start.", "info");
+			this._updateProgress();
+			return;
+		}
+		const { index, value, target, isMatch, comparisons } = si;
+		if (isMatch)
+			this._status(
+				"Found! arr[" +
+					index +
+					"] = " +
+					value +
+					" (" +
+					comparisons +
+					" comparisons)",
+				"success",
+			);
+		else if (si.isCompleted)
+			this._status(
+				"Not found. " +
+					target +
+					" is not in the array. (" +
+					comparisons +
+					" comparisons)",
+				"error",
+			);
+		else
+			this._status(
+				"Comparing: arr[" +
+					index +
+					"] = " +
+					value +
+					" != " +
+					target +
+					" (comparison #" +
+					comparisons +
+					")",
+				"info",
+			);
+		this._updateProgress();
+	}
+	_onComplete() {
+		if (this.els.btnPlay) this.els.btnPlay.classList.remove("playing");
+	}
+	_status(msg, type) {
+		if (this.els.statusText) {
+			this.els.statusText.textContent = msg;
+			this.els.statusText.className = "status-bar";
+			if (type) this.els.statusText.classList.add(type);
+		}
+		if (this.els.statusAnnounce) this.els.statusAnnounce.textContent = msg;
+	}
+	_updateProgress() {
+		const t = this.tracer.getTotalSteps(),
+			c = this.tracer.getProgressSteps();
+		const pct = t > 0 ? (c / t) * 100 : 0;
+		if (this.els.progressFill) this.els.progressFill.style.width = pct + "%";
+		if (this.els.progressLabel)
+			this.els.progressLabel.textContent = c + " / " + t;
+		if (this.els.stepCounter)
+			this.els.stepCounter.textContent = "Step " + c + "/" + t;
+	}
+	_prevSlide() {
+		if (this.currentSlide > 0) {
+			if (this.els.slides[this.currentSlide])
+				this.els.slides[this.currentSlide].classList.remove("active");
+			this.currentSlide--;
+			if (this.els.slides[this.currentSlide])
+				this.els.slides[this.currentSlide].classList.add("active");
+		}
+	}
+	_nextSlide() {
+		if (this.currentSlide < this.totalSlides - 1) {
+			if (this.els.slides[this.currentSlide])
+				this.els.slides[this.currentSlide].classList.remove("active");
+			this.currentSlide++;
+			if (this.els.slides[this.currentSlide])
+				this.els.slides[this.currentSlide].classList.add("active");
+		}
+	}
+	_toggleTheme() {
+		const h = document.documentElement;
+		const cur = h.getAttribute("data-theme") || "dark";
+		h.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+		this._saveSettings();
+	}
+	_handleKey(e) {
+		if (e.key === "ArrowRight") {
+			e.preventDefault();
+			this._handleNextStep();
+		} else if (e.key === "ArrowLeft") {
+			e.preventDefault();
+			this._handlePrevStep();
+		} else if (e.key === " ") {
+			e.preventDefault();
+			this.player.isPlaying ? this._handlePause() : this._handlePlay();
+		} else if ((e.key === "r" || e.key === "R") && !e.ctrlKey && !e.metaKey)
+			this._handleReset();
+	}
+	_saveSettings() {
+		try {
+			localStorage.setItem(
+				"linearSearchSettings",
+				JSON.stringify({
+					speed: this.player.speed,
+					theme: document.documentElement.getAttribute("data-theme") || "dark",
+				}),
+			);
+		} catch (ex) {}
+	}
+	_loadSettings() {
+		try {
+			const raw = localStorage.getItem("linearSearchSettings");
+			if (raw) {
+				const s = JSON.parse(raw);
+				if (s.speed) {
+					this.player.setSpeed(s.speed);
+					if (this.els.sliderSpeed) this.els.sliderSpeed.value = s.speed;
+					if (this.els.speedLabel)
+						this.els.speedLabel.textContent = s.speed.toFixed(1) + "x";
+				}
+				if (s.theme)
+					document.documentElement.setAttribute("data-theme", s.theme);
+			}
+		} catch (ex) {}
+	}
+	_initDefault() {
+		const arr = [3, 7, 1, 9, 4, 6, 8, 2, 5],
+			tgt = 6;
+		if (this.els.inputArray) this.els.inputArray.value = arr.join(", ");
+		if (this.els.inputTarget) this.els.inputTarget.value = tgt;
+		this._handleCreate();
+	}
+}
+
+</script>
+</body>
+</html>
